@@ -1,0 +1,232 @@
+<!doctype html>
+<!--
+  Sumber catatan 1 halaman Checkpoint 1.
+  Ubah isi di sini, lalu cetak ulang PDF dengan:
+  & "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf="reports\catatan_checkpoint1.pdf" "reports\catatan_checkpoint1.html"
+-->
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <title>Catatan Checkpoint 1 - BatikLens</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 13mm 14mm;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        font-size: 9.3pt;
+        line-height: 1.34;
+        color: #111;
+        margin: 0;
+      }
+      h1 {
+        font-size: 14.5pt;
+        margin: 0 0 1mm 0;
+        letter-spacing: -0.2px;
+      }
+      .sub {
+        font-size: 8.6pt;
+        color: #444;
+        margin: 0 0 3mm 0;
+      }
+      h2 {
+        font-size: 9.8pt;
+        margin: 3.2mm 0 1.2mm 0;
+        padding-bottom: 0.6mm;
+        border-bottom: 0.6pt solid #bbb;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+      p {
+        margin: 0 0 1.4mm 0;
+      }
+      ul {
+        margin: 0 0 1.4mm 0;
+        padding-left: 4.4mm;
+      }
+      li {
+        margin: 0 0 0.7mm 0;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 8.6pt;
+        margin: 1mm 0 1.5mm 0;
+      }
+      th,
+      td {
+        border: 0.5pt solid #999;
+        padding: 1.1mm 1.6mm;
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        background: #eee;
+        font-weight: 600;
+      }
+      td.num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      code {
+        font-family: Consolas, monospace;
+        font-size: 8.4pt;
+        background: #f2f2f2;
+        padding: 0 0.6mm;
+      }
+      .note {
+        font-size: 8.4pt;
+        color: #333;
+      }
+      .two {
+        display: flex;
+        gap: 5mm;
+      }
+      .two > div {
+        flex: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>BatikLens — Catatan Checkpoint 1</h1>
+    <p class="sub">
+      Klasifikasi 6 motif batik dari foto &middot; Proyek Akhir Pembelajaran
+      Mesin &middot; Informatika UBHINUS 2026<br />
+      Maria Dealova Indah Natara (241111004) &middot; Nanda Rizky Ramadhani
+      Wijaya (241111007) &middot; Aulia Gilang Rahmawan (241111018)<br />
+      Repositori:
+      <code>https://github.com/NatRomanoff08/TolongLPJ-batiklens</code> &middot;
+      Notebook: <code>notebooks/01_data_clean_baseline.ipynb</code>
+    </p>
+
+    <h2>Tabel baseline</h2>
+    <p>
+      Metrik utama macro F1. CV = 5-fold <code>StratifiedGroupKFold</code> pada
+      data latih (192 foto). Data uji (39 foto) dinilai satu kali setelah semua
+      pilihan model selesai. Kedua model berada di dalam
+      <code>Pipeline</code> scikit-learn.
+    </p>
+    <table>
+      <tr>
+        <th>Model</th>
+        <th class="num">CV macro F1<br />(latih)</th>
+        <th class="num">CV akurasi<br />(latih)</th>
+        <th class="num">Test macro F1</th>
+        <th class="num">Test akurasi</th>
+      </tr>
+      <tr>
+        <td>Dummy (<code>most_frequent</code>)</td>
+        <td class="num">0,053 &plusmn; 0,003</td>
+        <td class="num">0,188 &plusmn; 0,012</td>
+        <td class="num">0,051</td>
+        <td class="num">0,179</td>
+      </tr>
+      <tr>
+        <td>Histogram warna 48-dim + Logistic Regression</td>
+        <td class="num">0,255 &plusmn; 0,044</td>
+        <td class="num">0,272 &plusmn; 0,072</td>
+        <td class="num">0,393</td>
+        <td class="num">0,462</td>
+      </tr>
+    </table>
+    <p class="note">
+      Baseline sengaja lemah: histogram warna tidak menangkap bentuk motif.
+      Tambal dan Kawung tidak pernah dikenali (recall 0) karena pola
+      geometrisnya mirip Ceplok. Model utama harus jelas mengalahkan angka ini.
+    </p>
+
+    <h2>Perubahan dari proposal</h2>
+    <ul>
+      <li>
+        <b>Jumlah data 286 &rarr; 269 foto.</b> Satu JPG rusak dan 8 pasang file
+        byte-identik dibuang. Delapan pasang itu <i>berlabel berbeda</i> (ceplok
+        vs kawung/parang), sehingga label yang benar tidak bisa dipastikan dan
+        keduanya dibuang. <code>df.shape</code> awal (983, 3) &rarr; akhir (269,
+        15).
+      </li>
+      <li>
+        <b>Split stratified 70/15/15 &rarr; split per grup kain</b>
+        (<code>StratifiedGroupKFold</code>, 7 lipatan &asymp; 71/14/14).
+        Alasannya duplikat di atas: split per baris menaruh foto kain yang sama
+        di latih dan uji. Foto dikelompokkan dengan dHash 64-bit (Hamming &le;
+        10), menghasilkan 226 grup; satu grup hanya masuk satu split.
+      </li>
+      <li>
+        <b>Tidak ada split berbasis waktu.</b> Dataset tidak punya kolom waktu
+        atau urutan perolehan, jadi aturan "dibagi berdasarkan waktu" tidak
+        berlaku untuk data ini.
+      </li>
+    </ul>
+
+    <h2>Kendala</h2>
+    <ul>
+      <li>
+        Dataset hasil scrape Bing: 13 grup duplikat memuat lebih dari satu
+        kelas, sehingga batas atas akurasi model tidak bisa mencapai 1,0 secara
+        jujur.
+      </li>
+      <li>
+        Foto <code>batik-megamendung/49.jpg</code> terpotong (5 KB) dan tidak
+        bisa didekode.
+      </li>
+      <li>
+        12 foto bersisi &lt; 224 px (terkecil 120 px) di-upscale LANCZOS; 10
+        foto ber-mode RGBA/CMYK/P dikonversi ke RGB.
+      </li>
+      <li>
+        Data uji hanya 39 foto, sehingga satu angka uji mudah menipu; karena itu
+        CV berkelompok dilaporkan bersama simpangan bakunya.
+      </li>
+      <li>
+        Model utama dan foto uji lapangan belum dikerjakan; belum ada eksperimen
+        GPU.
+      </li>
+    </ul>
+
+    <h2>Rencana Pertemuan 12–13</h2>
+    <table>
+      <tr>
+        <th>Anggota</th>
+        <th>Pertemuan 12</th>
+        <th>Pertemuan 13</th>
+      </tr>
+      <tr>
+        <td>Maria (241111004)</td>
+        <td>
+          Foto uji lapangan &plusmn;20 per motif, seleksi dan pendataan
+          berkasnya
+        </td>
+        <td>Augmentasi latih, dokumentasi data dan laporan bagian data</td>
+      </tr>
+      <tr>
+        <td>Nanda (241111007)</td>
+        <td>MobileNetV2 tahap A (backbone beku), 5-fold CV berkelompok</td>
+        <td>Fine-tune tahap B, evaluasi data uji, model card v1</td>
+      </tr>
+      <tr>
+        <td>Aulia (241111018)</td>
+        <td>Kerangka aplikasi Streamlit + kontrak input/output</td>
+        <td>Log prediksi, ambang "tidak yakin" 0,60, uji coba dengan teman</td>
+      </tr>
+    </table>
+
+    <h2>Pernyataan penggunaan AI</h2>
+    <p>
+      Kelompok menggunakan asisten AI (OpenCode dengan model bahasa besar) untuk
+      menyusun kerangka notebook, menulis kode pembersihan dan evaluasi, serta
+      merapikan teks catatan ini. Seluruh kode dibaca dan dijalankan ulang oleh
+      anggota.
+      <b
+        >Semua angka pada catatan ini berasal dari eksekusi notebook kelompok
+        sendiri</b
+      >
+      (<code>data/processed/baseline_table.csv</code>); tidak ada angka yang
+      dikarang atau disalin dari sumber lain. Anggota bertanggung jawab penuh
+      atas isi laporan.
+    </p>
+  </body>
+</html>

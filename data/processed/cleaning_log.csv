@@ -1,0 +1,8 @@
+langkah,alasan,shape_sebelum,baris_dibuang,shape_sesudah
+1. Saring 6 kelas motif,Label asli bercampur motif/daerah/teknik sehingga target ambigu; hanya motif dengan bentuk khas yang dipakai.,"(983, 3)",697,"(286, 4)"
+2. Pemeriksaan integritas gambar,"Membuka setiap file memastikan JPG tidak rusak, sekaligus mencatat mode warna, ukuran, hash byte, dan sidik dHash untuk langkah berikutnya.","(286, 4)",0,"(286, 13)"
+3. Buang file rusak,JPG terpotong tidak bisa didekode dan akan menghentikan pipeline.,"(286, 13)",1,"(285, 13)"
+4. Buang duplikat byte identik,"Foto identik tidak boleh muncul dua kali; bila labelnya bertentangan, keduanya dibuang karena tidak ada dasar untuk memilih label yang benar.","(285, 13)",16,"(269, 13)"
+5. Buang baris dengan nilai kosong,Baris tanpa path/label/ukuran tidak bisa dipakai dan akan gagal saat pembacaan gambar.,"(269, 13)",0,"(269, 13)"
+6. Buang path yang tidak ada di disk,Metadata bisa menunjuk file yang sudah terhapus; dicek ulang agar notebook bisa dijalankan ulang tanpa error.,"(269, 13)",0,"(269, 13)"
+7. Tandai resolusi rendah dan mode non-RGB,Foto < 224 px di-upscale LANCZOS dan mode RGBA/CMYK/P dikonversi ke RGB saat pembacaan; tidak dibuang karena masih layak dipakai.,"(269, 13)",0,"(269, 15)"

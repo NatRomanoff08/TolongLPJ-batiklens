@@ -1,0 +1,7 @@
+.venv/
+data/raw/
+archive.zip
+proposal.pdf
+Presentasi-*.pptx
+__pycache__/
+.ipynb_checkpoints/
