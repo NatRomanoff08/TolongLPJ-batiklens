@@ -1,12 +1,12 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="id">
   <head>
     <meta charset="utf-8" />
     <title>Catatan Checkpoint 2 - BatikLens</title>
     <style>
-      @page { size: A4; margin: 11mm 12mm; }
+      @page { size: A4; margin: 8mm 12mm; }
       * { box-sizing: border-box; }
-      body { font-family: "Segoe UI", Arial, sans-serif; font-size: 8.7pt; line-height: 1.3;
+      body { font-family: "Segoe UI", Arial, sans-serif; font-size: 8.2pt; line-height: 1.3;
              color: #111; margin: 0; }
       h1 { font-size: 13.5pt; margin: 0 0 0.8mm 0; }
       .sub { font-size: 8pt; color: #444; margin: 0 0 2.4mm 0; }
@@ -90,7 +90,8 @@
     <h2>Analisis kesalahan (data validasi)</h2>
     <p>
       Sepuluh prediksi dengan cross-entropy terbesar dari 38 foto validasi. Model hanya dilatih
-      pada 192 foto latih, jadi validasi belum pernah dilihat.
+      pada 192 foto latih, jadi validasi belum pernah dilihat. Montase berlabel nama berkas:
+      <code>reports/kesalahan_validasi.png</code>.
     </p>
     <table>
       <tr><th>Pola</th><th>Temuan</th><th>Yang akan diubah</th></tr>
@@ -105,6 +106,13 @@
         <td>Augmentasi rotasi &plusmn;15&deg; dan zoom &plusmn;20&deg; saat latih</td>
       </tr>
       <tr>
+        <td>Salah label, bukan salah model</td>
+        <td>4 dari 10 gambar teratas bukan foto kain dibentangkan: sketsa garis
+            (<code>ceplok/21</code>), karya digital (<code>parang/41</code>), kemeja dipakai model
+            (<code>sidomukti/25</code>), kemeja di gantungan (<code>tambal/23</code>)</td>
+        <td>Saring gambar non-kain sebelum melatih; perbaiki label dulu, baru model</td>
+      </tr>
+      <tr>
         <td>Kesalahan tetap yakin</td>
         <td>5 dari 10 kesalahan terbesar berkeyakinan &ge; 0,60</td>
         <td>Ambang saja tidak cukup; perlu fine-tune backbone</td>
@@ -116,8 +124,8 @@
       </tr>
     </table>
     <p class="note">
-      Montase 10 gambar: <code>reports/kesalahan_validasi.png</code> &middot; tabel lengkap:
-      <code>data/processed/kesalahan_validasi.csv</code>
+      Tabel lengkap: <code>data/processed/kesalahan_validasi.csv</code> &middot;
+      satu gambar lain (<code>kawung/11</code>) masih kain tetapi terlipat, kasus batas.
     </p>
 
     <h2>Uji orang awam</h2>
@@ -168,7 +176,7 @@
 
     <h2>Pernyataan penggunaan AI</h2>
     <p>
-      Kelompok menggunakan asisten AI (OpenCode dengan model bahasa besar) untuk menyusun
+      Kelompok menggunakan asisten AI (DeepSeek) untuk menyusun
       kerangka notebook, menulis kode ekstraksi fitur dan evaluasi, membuat prototipe Streamlit,
       serta merapikan teks catatan ini. Seluruh kode dibaca dan dijalankan ulang oleh anggota.
       <b>Semua angka pada catatan ini berasal dari eksekusi notebook kelompok sendiri</b>
@@ -178,3 +186,6 @@
     </p>
   </body>
 </html>
+
+
+

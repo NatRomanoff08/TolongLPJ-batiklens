@@ -182,6 +182,15 @@
         CV berkelompok dilaporkan bersama simpangan bakunya.
       </li>
       <li>
+        Pemeriksaan tanpa label (PCA, Isolation Forest, aturan latar putih;
+        bagian 2.8 notebook) menemukan 23 foto produk/sketsa/karya digital
+        dengan latar putih &gt; 45%. Foto-foto itu <b>tidak dihapus</b> agar
+        split yang dipakai Checkpoint 2 tidak berubah; daftarnya disimpan di
+        <code>data/processed/kandidat_non_kain.csv</code>. Isolation Forest
+        sendiri tidak menandai satu pun dari 23 foto itu, jadi ia tidak dipakai
+        sebagai penyaring otomatis.
+      </li>
+      <li>
         Model utama dan foto uji lapangan belum dikerjakan; belum ada eksperimen
         GPU.
       </li>
@@ -216,7 +225,7 @@
 
     <h2>Pernyataan penggunaan AI</h2>
     <p>
-      Kelompok menggunakan asisten AI (OpenCode dengan model bahasa besar) untuk
+      Kelompok menggunakan asisten AI (DeepSeek) untuk
       menyusun kerangka notebook, menulis kode pembersihan dan evaluasi, serta
       merapikan teks catatan ini. Seluruh kode dibaca dan dijalankan ulang oleh
       anggota.

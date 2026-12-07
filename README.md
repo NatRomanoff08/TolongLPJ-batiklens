@@ -98,6 +98,8 @@ reports/uji_orang_awam.csv               tabel hasil uji orang awam
 
 `df.shape` akhir `(269, 15)` — 269 foto, 6 kelas, 12 kolom tambahan hasil pemeriksaan.
 
+Langkah 2.8 notebook 01 (PCA + Isolation Forest + aturan latar putih): 23 foto berlatar putih >45% ditandai sebagai kandidat non-kain (foto model/kemeja, sketsa) di `data/processed/kandidat_non_kain.csv`. Tidak ada baris dihapus agar split CP2 tetap sama. Di validasi CP2, 4 dari 10 kesalahan adalah gambar non-kain.
+
 Temuan penting: 8 pasang file identik berlabel `ceplok` vs `kawung`/`parang`. Label mana yang
 benar tidak bisa dipastikan, jadi keduanya dibuang. Ini bukti bahwa split per baris akan bocor.
 
