@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <title>Catatan Checkpoint 2 - BatikLens</title>
+    <style>
+      @page { size: A4; margin: 11mm 12mm; }
+      * { box-sizing: border-box; }
+      body { font-family: "Segoe UI", Arial, sans-serif; font-size: 8.7pt; line-height: 1.3;
+             color: #111; margin: 0; }
+      h1 { font-size: 13.5pt; margin: 0 0 0.8mm 0; }
+      .sub { font-size: 8pt; color: #444; margin: 0 0 2.4mm 0; }
+      h2 { font-size: 9.2pt; margin: 2.6mm 0 1mm 0; padding-bottom: 0.5mm;
+           border-bottom: 0.6pt solid #bbb; text-transform: uppercase; letter-spacing: 0.35px; }
+      p { margin: 0 0 1.2mm 0; }
+      ul { margin: 0 0 1.2mm 0; padding-left: 4.2mm; }
+      li { margin: 0 0 0.6mm 0; }
+      table { width: 100%; border-collapse: collapse; font-size: 8pt; margin: 0.8mm 0 1.2mm 0; }
+      th, td { border: 0.5pt solid #999; padding: 0.9mm 1.3mm; text-align: left;
+               vertical-align: top; }
+      th { background: #eee; font-weight: 600; }
+      td.num { text-align: right; font-variant-numeric: tabular-nums; }
+      code { font-family: Consolas, monospace; font-size: 7.9pt; background: #f2f2f2;
+             padding: 0 0.5mm; }
+      .note { font-size: 7.8pt; color: #333; }
+      tr.pilih td { background: #f4f7f2; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <h1>BatikLens — Catatan Checkpoint 2</h1>
+    <p class="sub">
+      Klasifikasi 6 motif batik dari foto &middot; Proyek Akhir Pembelajaran Mesin &middot;
+      Informatika UBHINUS 2026<br />
+      Maria Dealova Indah Natara (241111004) &middot; Nanda Rizky Ramadhani Wijaya (241111007)
+      &middot; Aulia Gilang Rahmawan (241111018)<br />
+      Repositori: <code>https://github.com/NatRomanoff08/TolongLPJ-batiklens</code> &middot;
+      Notebook: <code>notebooks/02_model_error_prototype.ipynb</code>
+    </p>
+
+    <h2>Tabel model</h2>
+    <p>
+      Empat kandidat baru dibandingkan baseline Checkpoint 1. Semua pemilihan memakai 5-fold
+      <code>StratifiedGroupKFold</code> pada 192 foto latih; data uji (39 foto) dibuka satu kali
+      untuk model terpilih saja.
+    </p>
+    <table>
+      <tr>
+        <th>Kandidat</th>
+        <th class="num">CV macro F1</th>
+        <th class="num">CV akurasi</th>
+        <th class="num">Uji macro F1</th>
+      </tr>
+      <tr class="pilih">
+        <td>K4: MobileNetV2 + LogReg (terpilih)</td>
+        <td class="num">0,680 &plusmn; 0,073</td>
+        <td class="num">0,693 &plusmn; 0,082</td>
+        <td class="num">0,824</td>
+      </tr>
+      <tr>
+        <td>K3: MobileNetV2 + SVM RBF</td>
+        <td class="num">0,615 &plusmn; 0,141</td>
+        <td class="num">0,614 &plusmn; 0,134</td>
+        <td class="num">&mdash;</td>
+      </tr>
+      <tr>
+        <td>K1: HOG + warna + SVM RBF</td>
+        <td class="num">0,523 &plusmn; 0,051</td>
+        <td class="num">0,552 &plusmn; 0,059</td>
+        <td class="num">&mdash;</td>
+      </tr>
+      <tr>
+        <td>K2: HOG + warna + HistGradientBoosting</td>
+        <td class="num">0,436 &plusmn; 0,042</td>
+        <td class="num">0,464 &plusmn; 0,046</td>
+        <td class="num">&mdash;</td>
+      </tr>
+      <tr>
+        <td>Baseline C1: warna 48-dim + LogReg</td>
+        <td class="num">0,255 &plusmn; 0,044</td>
+        <td class="num">0,272 &plusmn; 0,072</td>
+        <td class="num">0,393</td>
+      </tr>
+    </table>
+    <p class="note">
+      Model terpilih pada data uji: macro F1 0,824 &middot; akurasi 0,821 &middot; recall
+      terendah 0,667 (Ceplok) &middot; coverage 0,846 pada ambang 0,60 &middot; akurasi 0,848
+      untuk foto yang dijawab. Naik 0,43 poin macro F1 dibanding baseline Checkpoint 1.
+    </p>
+
+    <h2>Analisis kesalahan (data validasi)</h2>
+    <p>
+      Sepuluh prediksi dengan cross-entropy terbesar dari 38 foto validasi. Model hanya dilatih
+      pada 192 foto latih, jadi validasi belum pernah dilihat.
+    </p>
+    <table>
+      <tr><th>Pola</th><th>Temuan</th><th>Yang akan diubah</th></tr>
+      <tr>
+        <td>Tambal &rarr; Sidomukti</td>
+        <td>3 dari 7 foto Tambal ditebak Sidomukti, satu arah; tidak ada sebaliknya</td>
+        <td>Class weight seimbang; recall Tambal terendah di data uji (0,714)</td>
+      </tr>
+      <tr>
+        <td>Ceplok menyebar</td>
+        <td>Hanya 3 dari 6 benar; sisanya jatuh ke Parang, Tambal, dan Kawung</td>
+        <td>Augmentasi rotasi &plusmn;15&deg; dan zoom &plusmn;20&deg; saat latih</td>
+      </tr>
+      <tr>
+        <td>Kesalahan tetap yakin</td>
+        <td>5 dari 10 kesalahan terbesar berkeyakinan &ge; 0,60</td>
+        <td>Ambang saja tidak cukup; perlu fine-tune backbone</td>
+      </tr>
+      <tr>
+        <td>Megamendung</td>
+        <td>6 dari 6 benar di validasi, 7 dari 7 di uji</td>
+        <td>Tidak diubah; kelas ini bukan ujian sebenarnya</td>
+      </tr>
+    </table>
+    <p class="note">
+      Montase 10 gambar: <code>reports/kesalahan_validasi.png</code> &middot; tabel lengkap:
+      <code>data/processed/kesalahan_validasi.csv</code>
+    </p>
+
+    <h2>Uji orang awam</h2>
+    <table>
+      <tr>
+        <th>Penguji</th><th>Tugas</th><th>Hasil</th><th>Bagian membingungkan</th>
+        <th>Kutipan</th><th>Yang diubah</th>
+      </tr>
+      <tr>
+        <td colspan="6" style="text-align:center; color:#777; padding:2.5mm">
+          Tabel ini diisi setelah pengujian 3 orang di luar kelas.<br />
+          Lembar kerja: <code>reports/panduan_uji_orang_awam.md</code> &middot;
+          kolom: <code>reports/uji_orang_awam.csv</code>
+        </td>
+      </tr>
+    </table>
+
+    <h2>Pekerjaan tiap anggota</h2>
+    <table>
+      <tr><th>Anggota</th><th>Pekerjaan Checkpoint 2</th><th>Commit</th></tr>
+      <tr>
+        <td>Maria (241111004)</td>
+        <td>Data dan split, catatan PDF, prototipe Streamlit</td>
+        <td><code>53c39c1</code> (Checkpoint 1)</td>
+      </tr>
+      <tr>
+        <td>Nanda (241111007)</td>
+        <td>Empat kandidat model, 5-fold CV, evaluasi uji, analisis kesalahan</td>
+        <td>menyusul</td>
+      </tr>
+      <tr>
+        <td>Aulia (241111018)</td>
+        <td>Aplikasi Streamlit, kontrak data, log prediksi</td>
+        <td>menyusul</td>
+      </tr>
+    </table>
+
+    <h2>Rencana Pertemuan 14</h2>
+    <ul>
+      <li><b>Poster</b> A2: masalah, data, pipeline, tabel model, confusion matrix, contoh
+          keberhasilan dan kasus "tidak yakin".</li>
+      <li><b>Model card v2</b> final: <code>models/model_card_v2.json</code> sudah berisi kelas,
+          seed, metrik CV dan uji, ambang, serta batasan. Ditambah tanggal dan versi aplikasi.</li>
+      <li><b>Perbaikan model</b> bila waktu cukup: augmentasi latih, fine-tune 30 layer teratas,
+          class weight untuk Tambal.</li>
+      <li><b>Latihan demo 3 menit</b> dan penyiapan kain contoh untuk pameran.</li>
+    </ul>
+
+    <h2>Pernyataan penggunaan AI</h2>
+    <p>
+      Kelompok menggunakan asisten AI (OpenCode dengan model bahasa besar) untuk menyusun
+      kerangka notebook, menulis kode ekstraksi fitur dan evaluasi, membuat prototipe Streamlit,
+      serta merapikan teks catatan ini. Seluruh kode dibaca dan dijalankan ulang oleh anggota.
+      <b>Semua angka pada catatan ini berasal dari eksekusi notebook kelompok sendiri</b>
+      (<code>data/processed/model_table_v2.csv</code> dan <code>models/model_card_v2.json</code>);
+      tidak ada angka yang dikarang atau disalin dari sumber lain. Anggota bertanggung jawab
+      penuh atas isi laporan.
+    </p>
+  </body>
+</html>

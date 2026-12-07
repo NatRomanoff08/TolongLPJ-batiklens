@@ -1,0 +1,61 @@
+{
+  "nama": "BatikLens",
+  "versi": "v2",
+  "tanggal": "2026-12-07",
+  "kelas": [
+    "parang",
+    "tambal",
+    "ceplok",
+    "megamendung",
+    "sidomukti",
+    "kawung"
+  ],
+  "jumlah_foto": {
+    "train": 192,
+    "val": 38,
+    "test": 39
+  },
+  "seed": 42,
+  "model_terpilih": "K4: MobileNetV2 + LogReg",
+  "fitur": "mobilenet",
+  "ambang_tidak_yakin": 0.6,
+  "metrik_cv": {
+    "K4: MobileNetV2 + LogReg": {
+      "macro_f1": 0.6803,
+      "std": 0.0733,
+      "akurasi": 0.6926
+    },
+    "K3: MobileNetV2 + SVM RBF": {
+      "macro_f1": 0.6148,
+      "std": 0.1406,
+      "akurasi": 0.614
+    },
+    "K1: HOG+warna + SVM RBF": {
+      "macro_f1": 0.5232,
+      "std": 0.051,
+      "akurasi": 0.5521
+    },
+    "K2: HOG+warna + HistGradientBoosting": {
+      "macro_f1": 0.4361,
+      "std": 0.0418,
+      "akurasi": 0.4637
+    },
+    "Baseline C1: warna 48-dim + LogReg": {
+      "macro_f1": 0.255,
+      "std": 0.0435,
+      "akurasi": 0.2715
+    }
+  },
+  "metrik_uji": {
+    "macro_f1": 0.8237,
+    "akurasi": 0.8205,
+    "recall_terendah": 0.6667,
+    "coverage": 0.8462,
+    "akurasi_pada_yang_dijawab": 0.8485
+  },
+  "batasan": [
+    "Hanya mengenali 6 motif; motif lain akan dijawab salah atau 'tidak yakin'.",
+    "Dilatih dari 269 foto hasil scrape; 13 grup duplikat memuat lebih dari satu label.",
+    "Belum diuji pada foto lapangan (kamera HP, kain kusut)."
+  ]
+}

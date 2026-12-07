@@ -4,8 +4,8 @@ Klasifikasi 6 motif batik (Parang, Tambal, Ceplok, Megamendung, Sidomukti, Kawun
 foto kain. Proyek akhir mata kuliah Pembelajaran Mesin, Program Studi Informatika, Universitas
 Bhinneka Nusantara.
 
-Repositori ini berisi tahap **Checkpoint 1**: data bersih, pembagian data jujur, dan tabel
-baseline. Model utama (MobileNetV2) dan aplikasi Streamlit dikerjakan pada tahap berikutnya.
+Repositori ini memuat **Checkpoint 1** (data bersih, split, baseline) dan **Checkpoint 2**
+(empat kandidat model, analisis kesalahan, prototipe Streamlit).
 
 ## Anggota
 
@@ -45,20 +45,41 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Buka `notebooks/01_data_clean_baseline.ipynb` dan jalankan semua sel dari atas ke bawah
-(sekitar 1 menit, tanpa GPU). Hasil tersimpan di `data/processed/`.
+Notebook dijalankan berurutan, karena yang kedua memakai split dari yang pertama:
+
+1. `notebooks/01_data_clean_baseline.ipynb` — data bersih, split, baseline (sekitar 1 menit).
+2. `notebooks/02_model_error_prototype.ipynb` — empat kandidat model, analisis kesalahan,
+   simpan model (sekitar 1 menit bila cache fitur ada, 2 menit bila belum).
+
+Keduanya berjalan di CPU, tanpa GPU dan tanpa internet (kecuali unduh bobot MobileNetV2
+sekali di awal; setelah itu `models/mobilenet_v2_imagenet.pth` dipakai ulang).
 
 ## Struktur repo
 
 ```
-notebooks/01_data_clean_baseline.ipynb   data bersih + split + baseline (sumber semua angka)
+notebooks/01_data_clean_baseline.ipynb   data bersih + split + baseline
+notebooks/02_model_error_prototype.ipynb empat kandidat + CV + uji + analisis kesalahan
+app/streamlit_app.py                     prototipe demo
+.streamlit/config.toml                   mode toolbar minimal
+models/batiklens_v2.joblib               pipeline terpilih (MobileNetV2 + LogReg)
+models/mobilenet_v2_imagenet.pth         bobot backbone, untuk offline
+models/model_card_v2.json                model card: kelas, seed, metrik, batasan
 data/processed/metadata_clean.csv        tabel metadata final
 data/processed/cleaning_log.csv          tiap langkah pembersihan + alasan + shape
 data/processed/group_map.csv             foto -> grup kain (untuk split per entitas)
 data/processed/split.csv                 pembagian train/val/test final
-data/processed/baseline_table.csv        angka tabel baseline
-reports/analisis_baseline.md             analisis hasil baseline (confusion matrix, penyebab gagal)
-reports/catatan_checkpoint1.pdf          catatan 1 halaman
+data/processed/baseline_table.csv        angka baseline Checkpoint 1
+data/processed/model_table_v2.csv        angka tabel model Checkpoint 2
+data/processed/kesalahan_validasi.csv    sepuluh kesalahan terbesar di validasi
+data/processed/confusion_validasi.csv    confusion matrix validasi
+reports/catatan_checkpoint1.pdf          catatan 1 halaman Checkpoint 1
+reports/catatan_checkpoint2.pdf          catatan 1 halaman Checkpoint 2
+reports/analisis_baseline.md             analisis baseline
+reports/kesalahan_validasi.png           montase 10 kesalahan
+reports/prototipe.png                    tangkapan layar: kasus yakin
+reports/prototipe_tidak_yakin.png        tangkapan layar: kasus di bawah ambang
+reports/panduan_uji_orang_awam.md        lembar kerja uji orang awam
+reports/uji_orang_awam.csv               tabel hasil uji orang awam
 ```
 
 ## Data bersih
@@ -92,7 +113,7 @@ benar tidak bisa dipastikan, jadi keduanya dibuang. Ini bukti bahwa split per ba
 Hasil: train 192 / validasi 38 / uji 39 foto, semua 6 kelas hadir di tiap split, dan tidak ada
 grup yang muncul di dua split (diperiksa dengan `assert` di notebook).
 
-## Tabel baseline
+## Tabel baseline (Checkpoint 1)
 
 Metrik utama macro F1. CV = 5-fold `StratifiedGroupKFold` pada data latih saja (192 foto).
 Data uji (39 foto) dinilai sekali setelah semua pilihan selesai.
@@ -106,15 +127,51 @@ Kedua model berada di dalam `Pipeline`. Baseline ini sengaja lemah: histogram wa
 menangkap bentuk motif. Tambal dan Kawung tidak pernah dikenali (recall 0) — pola geometrisnya
 mirip Ceplok. Model utama harus jelas mengalahkan angka ini.
 
+## Tabel model (Checkpoint 2)
+
+Empat kandidat baru dibandingkan baseline di atas. Semua pemilihan memakai 5-fold
+`StratifiedGroupKFold` pada 192 foto latih; data uji dibuka satu kali untuk model terpilih.
+
+| kandidat | CV macro F1 | CV akurasi | uji macro F1 |
+|---|---|---|---|
+| **K4: MobileNetV2 + LogReg** (terpilih) | **0,680 ± 0,073** | 0,693 ± 0,082 | **0,824** |
+| K3: MobileNetV2 + SVM RBF | 0,615 ± 0,141 | 0,614 ± 0,134 | — |
+| K1: HOG + warna + SVM RBF | 0,523 ± 0,051 | 0,552 ± 0,059 | — |
+| K2: HOG + warna + HistGradientBoosting | 0,436 ± 0,042 | 0,464 ± 0,046 | — |
+| Baseline C1: warna 48-dim + LogReg | 0,255 ± 0,044 | 0,272 ± 0,072 | 0,393 |
+
+Model terpilih: MobileNetV2 (backbone ImageNet dibekukan) + Logistic Regression. Pada 39 foto
+uji: macro F1 0,824, akurasi 0,821, recall terendah 0,667 (Ceplok), coverage 0,846 pada ambang
+0,60, akurasi 0,848 untuk foto yang dijawab. Naik 0,43 poin macro F1 dibanding baseline.
+
+## Menjalankan prototipe
+
+Butuh dua berkas yang sudah ada di repo: `models/batiklens_v2.joblib` dan
+`models/mobilenet_v2_imagenet.pth` (8,7 MB). Tidak butuh internet setelah keduanya ada.
+
+```bash
+streamlit run app/streamlit_app.py
+```
+
+Buka `http://localhost:8501`. Dua cara input: tab **Kamera** atau tab **Unggah foto**.
+
+| Kasus | Tangkapan layar |
+|---|---|
+| Foto Parang, keyakinan tinggi | `reports/prototipe.png` |
+| Foto Tambal yang ambigu, di bawah ambang 0,60 | `reports/prototipe_tidak_yakin.png` |
+
+Kontrak input: JPG/PNG, sisi terpendek ≥ 224 px, ≤ 5 MB. Input di luar ketentuan ditolak dengan
+pesan yang jelas. Kontrak output: `{label, confidence, top3, versi_model}`; label salah satu dari
+6 motif atau "tidak yakin". Setiap prediksi dicatat ke `prediction_log.csv` (waktu, hash foto,
+label, keyakinan, top-3, versi model, durasi). Foto pengunjung tidak disimpan, hanya hash-nya.
+
 ## Pembagian commit
 
 Setiap anggota wajib punya commit sendiri di repo ini.
 
-- **Maria** — `notebooks/01_data_clean_baseline.ipynb` bagian 1–3 (sumber data, pembersihan,
-  split) dan `reports/catatan_checkpoint1.md`.
-- **Nanda** — `notebooks/01_data_clean_baseline.ipynb` bagian 4 (baseline, CV, evaluasi) dan
-  `data/processed/baseline_table.csv`.
-- **Aulia** — `README.md`, `requirements.txt`, dan bagian "cara menjalankan".
+- **Maria** — notebook 01 bagian data dan split, catatan PDF, prototipe Streamlit.
+- **Nanda** — notebook 02 bagian model dan evaluasi, `model_card_v2.json`, analisis kesalahan.
+- **Aulia** — `app/streamlit_app.py`, kontrak data, log prediksi, `README.md`.
 
 Cara: clone repo, ubah bagian sendiri, commit dengan pesan jelas, lalu push ke branch
 masing-masing dan buka pull request.

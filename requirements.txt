@@ -1,3 +1,9 @@
 pandas>=2.2
 scikit-learn>=1.4
 pillow>=10.0
+torch>=2.4
+torchvision>=0.19
+scikit-image>=0.24
+matplotlib>=3.8
+streamlit>=1.36
+joblib>=1.4

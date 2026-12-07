@@ -5,3 +5,8 @@ proposal.pdf
 Presentasi-*.pptx
 __pycache__/
 .ipynb_checkpoints/
+
+# artefak yang bisa dibangun ulang dari notebook
+data/processed/features_v2.npz
+data/processed/features_baseline.npy
+prediction_log.csv

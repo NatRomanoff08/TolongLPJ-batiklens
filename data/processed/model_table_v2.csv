@@ -1,0 +1,6 @@
+kandidat,cv_macro_f1,cv_f1_std,cv_akurasi,cv_acc_std,uji_macro_f1,terpilih
+K4: MobileNetV2 + LogReg,0.6803,0.0733,0.6926,0.0816,0.8237,ya
+K3: MobileNetV2 + SVM RBF,0.6148,0.1406,0.614,0.134,,
+K1: HOG+warna + SVM RBF,0.5232,0.051,0.5521,0.0592,,
+K2: HOG+warna + HistGradientBoosting,0.4361,0.0418,0.4637,0.0455,,
+Baseline C1: warna 48-dim + LogReg,0.255,0.0435,0.2715,0.0717,,

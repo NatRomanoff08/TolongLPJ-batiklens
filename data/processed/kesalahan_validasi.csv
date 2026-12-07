@@ -1,0 +1,11 @@
+no,asli,prediksi,keyakinan,tebakan_2
+1,tambal,sidomukti,0.7017556,"['sidomukti', 'ceplok']"
+2,ceplok,parang,0.57957107,"['parang', 'kawung']"
+3,parang,kawung,0.96943676,"['kawung', 'ceplok']"
+4,tambal,sidomukti,0.5189301,"['sidomukti', 'kawung']"
+5,parang,sidomukti,0.9832413,"['sidomukti', 'parang']"
+6,ceplok,tambal,0.57090914,"['tambal', 'sidomukti']"
+7,sidomukti,ceplok,0.6706113,"['ceplok', 'tambal']"
+8,ceplok,kawung,0.8024923,"['kawung', 'tambal']"
+9,tambal,sidomukti,0.4447555,"['sidomukti', 'ceplok']"
+10,kawung,sidomukti,0.59286165,"['sidomukti', 'kawung']"
