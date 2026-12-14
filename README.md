@@ -164,8 +164,11 @@ Buka `http://localhost:8501`. Dua cara input: tab **Kamera** atau tab **Unggah f
 
 Kontrak input: JPG/PNG, sisi terpendek ≥ 224 px, ≤ 5 MB. Input di luar ketentuan ditolak dengan
 pesan yang jelas. Kontrak output: `{label, confidence, top3, versi_model}`; label salah satu dari
-6 motif atau "tidak yakin". Setiap prediksi dicatat ke `prediction_log.csv` (waktu, hash foto,
-label, keyakinan, top-3, versi model, durasi). Foto pengunjung tidak disimpan, hanya hash-nya.
+6 motif atau "tidak yakin". Jika latar putih foto melebihi 45% (aturan yang sama dengan
+notebook 01 langkah 2.8, lihat `app/kontrak.py`), aplikasi menampilkan peringatan bahwa foto
+mungkin bukan kain. Prediksi tetap ditampilkan; ini hanya peringatan. Setiap prediksi dicatat ke
+`prediction_log.csv` (waktu, hash foto, label, keyakinan, top-3, versi model, durasi,
+`peringatan_non_kain`). Foto pengunjung tidak disimpan, hanya hash-nya.
 
 ## Pembagian commit
 
