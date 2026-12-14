@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <defs>
+    <pattern id="cloud" width="220" height="150" patternUnits="userSpaceOnUse">
+      <rect width="220" height="150" fill="#e8e4d7"/>
+      <path d="M-30 65c22-23 45-23 67 0 18-40 61-40 79 0 22-27 53-27 76 0 24 28 24 48 0 65H-30z" fill="#a9c7d4" stroke="#3e6579" stroke-width="5"/>
+      <path d="M-30 80c22-22 45-22 67 0 18-38 61-38 79 0 22-25 53-25 76 0 24 26 24 44 0 59H-30z" fill="#6f9fb4" stroke="#3e6579" stroke-width="4"/>
+      <path d="M-30 96c22-20 45-20 67 0 18-34 61-34 79 0 22-22 53-22 76 0 24 23 24 39 0 52H-30z" fill="#376f8a" stroke="#244d67" stroke-width="4"/>
+      <path d="M15 66q17-28 34 0m55 0q17-27 34 0m42 0q17-24 34 0" fill="none" stroke="#f1dfb6" stroke-width="4"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="400" fill="#e8e4d7"/>
+  <rect x="14" y="14" width="612" height="372" rx="18" fill="url(#cloud)" stroke="#376f8a" stroke-width="8"/>
+</svg>
