@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <defs>
+    <pattern id="kawung" width="120" height="120" patternUnits="userSpaceOnUse">
+      <rect width="120" height="120" fill="#f2e8d8"/>
+      <g fill="#e7d2a8" stroke="#563c3b" stroke-width="4">
+        <ellipse cx="60" cy="25" rx="17" ry="31"/>
+        <ellipse cx="95" cy="60" rx="31" ry="17"/>
+        <ellipse cx="60" cy="95" rx="17" ry="31"/>
+        <ellipse cx="25" cy="60" rx="31" ry="17"/>
+      </g>
+      <path d="M60 7q9 18 0 36M113 60q-18 9-36 0M60 113q-9-18 0-36M7 60q18-9 36 0" fill="none" stroke="#a75445" stroke-width="4"/>
+      <circle cx="60" cy="60" r="8" fill="#a75445"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="400" fill="#f2e8d8"/>
+  <rect x="14" y="14" width="612" height="372" rx="18" fill="url(#kawung)" stroke="#563c3b" stroke-width="8"/>
+</svg>

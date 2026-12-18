@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <defs>
+    <pattern id="flower" width="120" height="120" patternUnits="userSpaceOnUse">
+      <rect width="120" height="120" fill="#f1e7d6"/>
+      <g transform="translate(60 60)" fill="none" stroke="#3d3437" stroke-width="4">
+        <circle r="42" stroke="#a45b48" stroke-width="7"/>
+        <path d="M0-38v76M-38 0h76M-27-27l54 54m0-54-54 54"/>
+        <circle r="20" fill="#d3a85e" stroke="#3d3437"/>
+        <path d="M0-52l8 13-8 13-8-13zm52 52-13 8-13-8 13-8zm-52 52-8-13 8-13 8 13zm-52-52 13-8 13 8-13 8z" fill="#a45b48"/>
+      </g>
+    </pattern>
+  </defs>
+  <rect width="640" height="400" fill="#f1e7d6"/>
+  <rect x="14" y="14" width="612" height="372" rx="18" fill="url(#flower)" stroke="#a45b48" stroke-width="8"/>
+</svg>

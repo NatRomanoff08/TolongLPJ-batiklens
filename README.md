@@ -155,12 +155,44 @@ Butuh dua berkas yang sudah ada di repo: `models/batiklens_v2.joblib` dan
 streamlit run app/streamlit_app.py
 ```
 
+Jika `streamlit` tidak dikenali sebagai perintah terminal, jalankan melalui Python:
+
+```bash
+py -3 -m pip install -r requirements.txt
+py -3 -m streamlit run app/streamlit_app.py
+```
+
+Alternatif untuk environment yang menggunakan npm:
+
+```bash
+npm start
+```
+
 Buka `http://localhost:8501`. Dua cara input: tab **Kamera** atau tab **Unggah foto**.
 
 | Kasus | Tangkapan layar |
 |---|---|
 | Foto Parang, keyakinan tinggi | `reports/prototipe.png` |
 | Foto Tambal yang ambigu, di bawah ambang 0,60 | `reports/prototipe_tidak_yakin.png` |
+
+Untuk penggunaan nyata, aplikasi menampilkan panduan foto, memperingatkan kemungkinan latar putih atau
+kain polos, membandingkan margin dua tebakan teratas, dan mencatat umpan balik pengguna sebagai
+`benar` atau `salah` dalam `prediction_feedback.csv`. Foto asli tidak disimpan.
+
+Menu **Tentang Batik** memuat pengenalan batik dan enam motif. Foto contoh dari dataset Kaggle
+digunakan bila dataset tersedia secara lokal; jika tidak, lima foto lokal dari Wikimedia Commons
+ditampilkan bersama kredit dan lisensinya. Untuk Sidomukti, gunakan ilustrasi lokal karena belum
+ada foto dengan lisensi yang dapat diverifikasi. Ilustrasi SVG tersedia di `app/assets/motifs/`.
+
+Kredit foto Wikimedia Commons:
+
+| Motif | Kredit dan lisensi | Sumber |
+|---|---|---|
+| Parang | Alteaven, CC BY-SA 3.0 | <https://commons.wikimedia.org/wiki/File:Batik_pedalaman_-_parang_klithik.JPG> |
+| Tambal | Nationaal Museum van Wereldculturen, CC BY 4.0 | <https://commons.wikimedia.org/wiki/File:Collectie_NMvWereldculturen,_TM-828-1,_Wikkelrok,_%27Wikkelrok_met_tambal_patroon%27,_Raden_Ajoe_Soediro_Winotoderdjo,_voor_1933.jpg> |
+| Ceplok | Bantul Regency Government, public domain | <https://commons.wikimedia.org/wiki/File:Ceplok_Kembang_Kates.jpg> |
+| Megamendung | Gunarta, CC BY-SA 4.0 | <https://commons.wikimedia.org/wiki/File:Batik_Mega_Mendung.jpg> |
+| Kawung | Alteaven, CC BY-SA 3.0 | <https://commons.wikimedia.org/wiki/File:Batik_pattern_-_kawung.jpg> |
 
 Kontrak input: JPG/PNG, sisi terpendek ≥ 224 px, ≤ 5 MB. Input di luar ketentuan ditolak dengan
 pesan yang jelas. Kontrak output: `{label, confidence, top3, versi_model}`; label salah satu dari

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <defs>
+    <pattern id="cloth" width="160" height="130" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
+      <rect width="160" height="130" fill="#f3e5d7"/>
+      <path d="M0 10h160M0 120h160" stroke="#382a32" stroke-width="8"/>
+      <path d="M-25 65c25-55 55-55 80 0s55 55 80 0 55-55 80 0" fill="none" stroke="#9e4d3e" stroke-width="22"/>
+      <path d="M-25 65c25-55 55-55 80 0s55 55 80 0 55-55 80 0" fill="none" stroke="#382a32" stroke-width="4"/>
+      <path d="M35 32l18 13-18 13-18-13zm90 40 18 13-18 13-18-13z" fill="#d2a35d"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="400" fill="#f3e5d7"/>
+  <rect x="14" y="14" width="612" height="372" rx="18" fill="url(#cloth)" stroke="#d2a35d" stroke-width="8"/>
+</svg>
