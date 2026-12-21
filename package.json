@@ -1,0 +1,8 @@
+{
+  "name": "batiklens",
+  "private": true,
+  "scripts": {
+    "start": "py -3 -m streamlit run app/streamlit_app.py",
+    "test": "py -3 tests/cek_checkpoint2.py"
+  }
+}
