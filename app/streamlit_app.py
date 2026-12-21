@@ -75,13 +75,10 @@ def load_backbone():
 
 
 def mobilenet_features(im: Image.Image) -> np.ndarray:
+    from torchvision.models import MobileNet_V2_Weights
+
     net = load_backbone()
-    arr = np.asarray(im.convert("RGB").resize((224, 224), Image.Resampling.BILINEAR),
-                     dtype=np.float32) / 255.0
-    mean = np.array([0.485, 0.456, 0.406], dtype=np.float32)
-    std = np.array([0.229, 0.224, 0.225], dtype=np.float32)
-    arr = (arr - mean) / std
-    tensor = torch.from_numpy(arr.transpose(2, 0, 1)).unsqueeze(0)
+    tensor = MobileNet_V2_Weights.DEFAULT.transforms()(im.convert("RGB")).unsqueeze(0)
     with torch.inference_mode():
         f = net(tensor)
         f = torch.nn.functional.adaptive_avg_pool2d(f, 1).flatten(1)
@@ -98,6 +95,11 @@ def validasi(im: Image.Image, nbytes: int) -> list[str]:
             f"Sisi terpendek {min(im.size)} px, minimal {MIN_SIDE} px. "
             "Coba foto dari jarak lebih dekat."
         )
+    abu = np.asarray(im.convert("L"), dtype=np.float32)
+    if abu.mean() < 35:
+        masalah.append("Foto terlalu gelap. Coba di tempat lebih terang atau buka tutup kamera.")
+    elif abu.std() < 12:
+        masalah.append("Foto nyaris polos, tidak tampak motif. Dekatkan kamera ke kain.")
     return masalah
 
 
