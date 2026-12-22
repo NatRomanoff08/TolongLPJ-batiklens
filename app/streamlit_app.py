@@ -23,6 +23,8 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from app.kontrak import catat_log, mungkin_bukan_kain  # noqa: E402
+
 MODEL_PATH = ROOT / "models" / "batiklens_v2.joblib"
 WEIGHTS_PATH = ROOT / "models" / "mobilenet_v2_imagenet.pth"
 CARD_PATH = ROOT / "models" / "model_card_v2.json"
@@ -319,19 +321,6 @@ def validasi(im: Image.Image, nbytes: int) -> list[str]:
     elif abu.std() < 12:
         masalah.append("Foto nyaris polos, tidak tampak motif. Dekatkan kamera ke kain.")
     return masalah
-
-
-def catat_log(hash_foto, label, keyakinan, top3, versi, durasi):
-    baris = pd.DataFrame([{
-        "waktu": datetime.now().isoformat(timespec="seconds"),
-        "hash_foto": hash_foto,
-        "label": label,
-        "keyakinan": round(float(keyakinan), 4),
-        "top3": "|".join(f"{k}:{v:.3f}" for k, v in top3),
-        "versi_model": versi,
-        "durasi_ms": int(durasi * 1000),
-    }])
-    baris.to_csv(LOG_PATH, mode="a", header=not LOG_PATH.is_file(), index=False)
 
 
 def catat_feedback(hash_foto, hasil, label, keyakinan):
@@ -839,6 +828,11 @@ if alasan:
         st.error(a)
     st.stop()
 
+bukan_kain = mungkin_bukan_kain(im)
+if bukan_kain:
+    st.warning("Sepertinya ini bukan foto kain (banyak latar putih). "
+               "Coba foto kainnya saja dari dekat.")
+
 t0 = time.perf_counter()
 fitur = mobilenet_features(im)
 proba = bundle["pipeline"].predict_proba(fitur)[0]
@@ -895,7 +889,7 @@ with kol_kanan:
     for nama, p in top3:
         st.progress(min(p, 1.0), text=f"{nama.capitalize()} — {p:.0%}")
 
-catat_log(hash_foto, label_keluar, keyakinan, top3, versi, durasi)
+catat_log(LOG_PATH, hash_foto, label_keluar, keyakinan, top3, versi, durasi, bukan_kain)
 
 st.caption(f"Diproses dalam {durasi_catatan} · model {versi} · hash {hash_foto}")
 st.caption(
