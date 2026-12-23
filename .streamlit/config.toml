@@ -6,3 +6,32 @@ headless = true
 
 [browser]
 gatherUsageStats = false
+
+[theme]
+baseRadius = "14px"
+showWidgetBorder = true
+showSidebarBorder = false
+
+[theme.light]
+primaryColor = "#b16a8e"
+backgroundColor = "#fffafd"
+secondaryBackgroundColor = "#f6eaf2"
+textColor = "#4a4151"
+borderColor = "#e7c6d6"
+linkColor = "#557f9d"
+redColor = "#b35361"
+greenColor = "#3f7d5b"
+yellowColor = "#a87a2f"
+blueColor = "#5a7f9d"
+
+[theme.dark]
+primaryColor = "#e2a5c4"
+backgroundColor = "#17141f"
+secondaryBackgroundColor = "#221d2e"
+textColor = "#f1e9f3"
+borderColor = "#40384f"
+linkColor = "#9cc4e4"
+redColor = "#f28b9a"
+greenColor = "#7fd0a3"
+yellowColor = "#e7c07a"
+blueColor = "#9cc4e4"

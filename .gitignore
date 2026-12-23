@@ -10,3 +10,4 @@ __pycache__/
 data/processed/features_v2.npz
 data/processed/features_baseline.npy
 prediction_log.csv
+prediction_feedback.csv

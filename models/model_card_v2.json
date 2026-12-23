@@ -1,7 +1,7 @@
 {
   "nama": "BatikLens",
   "versi": "v2",
-  "tanggal": "2026-12-07",
+  "tanggal": "2026-12-22",
   "kelas": [
     "parang",
     "tambal",
@@ -19,11 +19,12 @@
   "model_terpilih": "K4: MobileNetV2 + LogReg",
   "fitur": "mobilenet",
   "ambang_tidak_yakin": 0.6,
+  "ambang_kemiripan_min": 0.34,
   "metrik_cv": {
     "K4: MobileNetV2 + LogReg": {
-      "macro_f1": 0.6803,
-      "std": 0.0733,
-      "akurasi": 0.6926
+      "macro_f1": 0.6758,
+      "std": 0.0784,
+      "akurasi": 0.6874
     },
     "K3: MobileNetV2 + SVM RBF": {
       "macro_f1": 0.6148,
@@ -46,12 +47,28 @@
       "akurasi": 0.2715
     }
   },
+  "recall_uji_per_motif": {
+    "parang": 0.7143,
+    "tambal": 0.7143,
+    "ceplok": 0.6667,
+    "megamendung": 1.0,
+    "sidomukti": 0.8333,
+    "kawung": 1.0
+  },
   "metrik_uji": {
     "macro_f1": 0.8237,
     "akurasi": 0.8205,
     "recall_terendah": 0.6667,
     "coverage": 0.8462,
-    "akurasi_pada_yang_dijawab": 0.8485
+    "akurasi_pada_yang_dijawab": 0.8485,
+    "macro_f1_ci95": [
+      0.6824,
+      0.9253
+    ],
+    "akurasi_ci95": [
+      0.6733,
+      0.9102
+    ]
   },
   "batasan": [
     "Hanya mengenali 6 motif; motif lain akan dijawab salah atau 'tidak yakin'.",

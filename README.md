@@ -59,8 +59,11 @@ sekali di awal; setelah itu `models/mobilenet_v2_imagenet.pth` dipakai ulang).
 ```
 notebooks/01_data_clean_baseline.ipynb   data bersih + split + baseline
 notebooks/02_model_error_prototype.ipynb empat kandidat + CV + uji + analisis kesalahan
-app/streamlit_app.py                     prototipe demo
-.streamlit/config.toml                   mode toolbar minimal
+app/kontrak.py                           validasi input, gerbang non-kain, keputusan
+app/konten.py                            helper galeri motif & ringkasan log prediksi
+app/streamlit_app.py                     prototipe demo (3 halaman + mode gelap)
+app/assets/fonts/                        font lokal untuk aplikasi dan poster (Bodoni Moda, Inter, Instrument Serif)
+.streamlit/config.toml                   tema terang/gelap + mode toolbar minimal
 models/batiklens_v2.joblib               pipeline terpilih (MobileNetV2 + LogReg)
 models/mobilenet_v2_imagenet.pth         bobot backbone, untuk offline
 models/model_card_v2.json                model card: kelas, seed, metrik, batasan
@@ -76,8 +79,13 @@ reports/catatan_checkpoint1.pdf          catatan 1 halaman Checkpoint 1
 reports/catatan_checkpoint2.pdf          catatan 1 halaman Checkpoint 2
 reports/analisis_baseline.md             analisis baseline
 reports/kesalahan_validasi.png           montase 10 kesalahan
-reports/prototipe.png                    tangkapan layar: kasus yakin
+reports/prototipe.png                    tangkapan layar: kasus yakin + galeri motif
 reports/prototipe_tidak_yakin.png        tangkapan layar: kasus di bawah ambang
+reports/prototipe_bukan_kain.png         tangkapan layar: selfie ditolak gerbang kain
+reports/prototipe_dashboard.png          tangkapan layar: halaman Dashboard
+reports/prototipe_ensiklopedia.png       tangkapan layar: halaman Ensiklopedia Batik
+reports/prototipe_dark.png               tangkapan layar: Dashboard mode gelap
+reports/poster.html, poster.pdf          poster A2 (angka uji + ketidakpastian)
 reports/panduan_uji_orang_awam.md        lembar kerja uji orang awam
 reports/uji_orang_awam.csv               tabel hasil uji orang awam
 ```
@@ -136,15 +144,24 @@ Empat kandidat baru dibandingkan baseline di atas. Semua pemilihan memakai 5-fol
 
 | kandidat | CV macro F1 | CV akurasi | uji macro F1 |
 |---|---|---|---|
-| **K4: MobileNetV2 + LogReg** (terpilih) | **0,680 ± 0,073** | 0,693 ± 0,082 | **0,824** |
+| **K4: MobileNetV2 + LogReg** (terpilih) | **0,676 ± 0,078** | 0,687 ± 0,087 | **0,824** |
 | K3: MobileNetV2 + SVM RBF | 0,615 ± 0,141 | 0,614 ± 0,134 | — |
 | K1: HOG + warna + SVM RBF | 0,523 ± 0,051 | 0,552 ± 0,059 | — |
 | K2: HOG + warna + HistGradientBoosting | 0,436 ± 0,042 | 0,464 ± 0,046 | — |
 | Baseline C1: warna 48-dim + LogReg | 0,255 ± 0,044 | 0,272 ± 0,072 | 0,393 |
 
-Model terpilih: MobileNetV2 (backbone ImageNet dibekukan) + Logistic Regression. Pada 39 foto
-uji: macro F1 0,824, akurasi 0,821, recall terendah 0,667 (Ceplok), coverage 0,846 pada ambang
-0,60, akurasi 0,848 untuk foto yang dijawab. Naik 0,43 poin macro F1 dibanding baseline.
+Model terpilih: MobileNetV2 (backbone ImageNet dibekukan) + Logistic Regression dengan
+`class_weight="balanced"`, dilatih ulang pada gabungan latih + validasi (230 foto) lalu diuji
+satu kali pada 39 foto uji. Hasil uji: macro F1 **0,824** (95% CI bootstrap 5000×: **0,682–0,925**),
+akurasi **0,821** (95% CI Wilson: **0,673–0,910**), recall terendah 0,667 (Ceplok), coverage 0,846
+pada ambang keyakinan 0,60, dan akurasi 0,848 untuk foto yang dijawab. Naik 0,43 poin macro F1
+dibanding baseline. Karena data uji hanya 39 foto, skor titik selalu ditampilkan bersama rentang
+95% CI dan CV 5-fold `0,676 ± 0,078`.
+
+Gerbang kain: setiap foto dibandingkan dengan centroid enam kelas pada fitur MobileNetV2.
+Jika kemiripan cosine tertinggi di bawah **0,34**, aplikasi menjawab "tidak dikenali" dan tidak
+memberi label motif. Ambang ini menolak selfie (0,233), tangkapan layar (0,241–0,281), dan tidak
+menolak satu pun dari 269 foto dataset (minimum 0,348).
 
 ## Menjalankan prototipe
 
@@ -168,21 +185,37 @@ Alternatif untuk environment yang menggunakan npm:
 npm start
 ```
 
-Buka `http://localhost:8501`. Dua cara input: tab **Kamera** atau tab **Unggah foto**.
+Buka `http://localhost:8501`. Aplikasi memiliki tiga halaman di menu atas:
+
+| Halaman | Isi |
+|---|---|
+| **Dashboard** (halaman pertama) | Ringkasan data dan split, tabel 5 kandidat model, confusion matrix dan recall uji, montase kesalahan validasi, ringkasan pemakaian dari `prediction_log.csv`, dan umpan balik pengguna |
+| **Kenali Motif** | Tab **Kamera** atau **Unggah foto**; hasil berupa persentase besar + motif, tiga tebakan teratas, dan galeri "Gambar lainnya di Batik X" dengan tombol ke Ensiklopedia bila model yakin |
+| **Ensiklopedia Batik** | Pengenalan batik (Mengenal Batik), enam kartu motif, dan halaman detail berisi ciri, konteks, jumlah foto train/val/test, recall uji, serta galeri dataset |
+
+Tampilan memakai palet pastel terang dan **mode gelap** yang senada. Pilih **System / Light / Dark**
+di menu kanan atas (ikon titik tiga); pilihan tema Streamlit tersimpan di browser dan memakai
+`[theme.light]` / `[theme.dark]` pada `.streamlit/config.toml`.
 
 | Kasus | Tangkapan layar |
 |---|---|
-| Foto Parang, keyakinan tinggi | `reports/prototipe.png` |
-| Foto Tambal yang ambigu, di bawah ambang 0,60 | `reports/prototipe_tidak_yakin.png` |
+| Foto Parang, keyakinan tinggi, beserta galeri motif | `reports/prototipe.png` |
+| Foto kain yang ambigu, di bawah ambang 0,60 | `reports/prototipe_tidak_yakin.png` |
+| Selfie dengan wajah, ditolak gerbang kain | `reports/prototipe_bukan_kain.png` |
+| Dashboard (mode terang) | `reports/prototipe_dashboard.png` |
+| Ensiklopedia Batik | `reports/prototipe_ensiklopedia.png` |
+| Dashboard (mode gelap) | `reports/prototipe_dark.png` |
 
-Untuk penggunaan nyata, aplikasi menampilkan panduan foto, memperingatkan kemungkinan latar putih atau
-kain polos, membandingkan margin dua tebakan teratas, dan mencatat umpan balik pengguna sebagai
-`benar` atau `salah` dalam `prediction_feedback.csv`. Foto asli tidak disimpan.
+Untuk penggunaan nyata, aplikasi menampilkan panduan foto, menolak gambar yang tidak mirip kain
+(termasuk wajah dan tangkapan layar), memperingatkan kemungkinan latar putih atau kain polos,
+membandingkan margin dua tebakan teratas, menampilkan rentang ketidakpastian di samping skor uji,
+dan mencatat umpan balik pengguna sebagai `benar` atau `salah` dalam `prediction_feedback.csv`.
+Foto asli tidak disimpan.
 
-Menu **Tentang Batik** memuat pengenalan batik dan enam motif. Foto contoh dari dataset Kaggle
-digunakan bila dataset tersedia secara lokal; jika tidak, lima foto lokal dari Wikimedia Commons
-ditampilkan bersama kredit dan lisensinya. Untuk Sidomukti, gunakan ilustrasi lokal karena belum
-ada foto dengan lisensi yang dapat diverifikasi. Ilustrasi SVG tersedia di `app/assets/motifs/`.
+Halaman **Ensiklopedia Batik** memuat pengenalan batik dan enam motif. Foto contoh dari dataset
+Kaggle digunakan bila dataset tersedia secara lokal; jika tidak, lima foto lokal dari Wikimedia
+Commons ditampilkan bersama kredit dan lisensinya. Untuk Sidomukti, gunakan ilustrasi lokal karena
+belum ada foto dengan lisensi yang dapat diverifikasi. Ilustrasi SVG tersedia di `app/assets/motifs/`.
 
 Kredit foto Wikimedia Commons:
 
@@ -196,11 +229,12 @@ Kredit foto Wikimedia Commons:
 
 Kontrak input: JPG/PNG, sisi terpendek ≥ 224 px, ≤ 5 MB. Input di luar ketentuan ditolak dengan
 pesan yang jelas. Kontrak output: `{label, confidence, top3, versi_model}`; label salah satu dari
-6 motif atau "tidak yakin". Jika latar putih foto melebihi 45% (aturan yang sama dengan
-notebook 01 langkah 2.8, lihat `app/kontrak.py`), aplikasi menampilkan peringatan bahwa foto
-mungkin bukan kain. Prediksi tetap ditampilkan; ini hanya peringatan. Setiap prediksi dicatat ke
-`prediction_log.csv` (waktu, hash foto, label, keyakinan, top-3, versi model, durasi,
-`peringatan_non_kain`). Foto pengunjung tidak disimpan, hanya hash-nya.
+6 motif atau "tidak yakin", dengan status `yakin` / `tidak_yakin` / `tidak_dikenali`. Logika
+kontrak dan gerbang kain ada di `app/kontrak.py` dan diuji oleh `tests/cek_kontrak.py` serta
+`tests/test_kontrak.py`. Jika latar putih foto melebihi 45% (aturan yang sama dengan notebook 01
+langkah 2.8), aplikasi menampilkan peringatan bahwa foto mungkin bukan kain; prediksi tetap
+ditampilkan. Setiap prediksi dicatat ke `prediction_log.csv` (waktu, hash foto, label, keyakinan,
+top-3, versi model, durasi, `peringatan_non_kain`). Foto pengunjung tidak disimpan, hanya hash-nya.
 
 ## Pembagian commit
 
