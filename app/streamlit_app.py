@@ -1086,7 +1086,7 @@ def render_hero() -> None:
     st.markdown("""
     <header class="batik-hero">
         <div class="hero-badge">Eksplorasi Motif Nusantara</div>
-        <h1>🦋 BatikLens</h1>
+        <h1>BatikLens</h1>
         <p>Kenali karakter motif batik dari satu foto kain dan temukan cerita di balik setiap polanya.</p>
         <div class="motif-ribbon">
             <span>Parang</span><span>Tambal</span><span>Ceplok</span>
